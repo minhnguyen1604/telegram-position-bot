@@ -12,19 +12,28 @@ def calc_position_size(symbol, entry, sl, risk_amount):
         stop_distance = abs(entry - sl)
         risk_per_1lot_usd = stop_distance * contract_oz_per_lot
         notional_per_lot_usd = entry * contract_oz_per_lot
+
     elif symbol in ("EURUSD", "GBPUSD"):
         pip_size = 0.0001
         pips = abs(entry - sl) / pip_size
         risk_per_1lot_usd = pips * 10.0
         notional_per_lot_usd = entry * 100000.0
+
     elif symbol == "USDJPY":
         pip_size = 0.01
         pips = abs(entry - sl) / pip_size
         risk_per_1lot_usd = pips * (1000.0 / entry)
         notional_per_lot_usd = 100000.0
+
     elif symbol == "BTCUSD":
         risk_per_1lot_usd = abs(entry - sl)
         notional_per_lot_usd = entry * 1.0
+
+    elif symbol == "NAS100":
+        # NAS100 CFD: 1 lot = 1 USD / point
+        risk_per_1lot_usd = abs(entry - sl) * 1.0
+        notional_per_lot_usd = entry * 1.0
+
     else:
         return "❌ Sản phẩm không hỗ trợ."
 
@@ -59,12 +68,15 @@ def calc_position_size(symbol, entry, sl, risk_amount):
 
     return result
 
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "👋 Chào bạn! Gõ theo mẫu để tính khối lượng giao dịch:\n"
-        "`/calc XAUUSD 2400 2350 100`",
+        "`/calc XAUUSD 2400 2350 100`\n"
+        "`/calc NAS100 15000 14950 100`",
         parse_mode="Markdown"
     )
+
 
 async def calc(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
@@ -81,6 +93,7 @@ async def calc(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     result = calc_position_size(symbol, entry, sl, risk)
     await update.message.reply_text(f"```\n{result}\n```", parse_mode="Markdown")
+
 
 if __name__ == "__main__":
     print("🚀 Bot đang khởi động...")
