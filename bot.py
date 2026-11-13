@@ -34,6 +34,12 @@ def calc_position_size(symbol, entry, sl, risk_amount):
         risk_per_1lot_usd = abs(entry - sl) * 1.0
         notional_per_lot_usd = entry * 1.0
 
+    elif symbol == "USOIL":
+        # USOIL CFD: 1 lot = 1000 barrels
+        contract_barrels_per_lot = 1000.0
+        risk_per_1lot_usd = abs(entry - sl) * contract_barrels_per_lot
+        notional_per_lot_usd = entry * contract_barrels_per_lot
+
     else:
         return "❌ Sản phẩm không hỗ trợ."
 
@@ -73,7 +79,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "👋 Chào bạn! Gõ theo mẫu để tính khối lượng giao dịch:\n"
         "`/calc XAUUSD 2400 2350 100`\n"
-        "`/calc NAS100 15000 14950 100`",
+        "`/calc NAS100 15000 14950 100`\n"
+        "`/calc USOIL 75.50 74.80 100`",
         parse_mode="Markdown"
     )
 
